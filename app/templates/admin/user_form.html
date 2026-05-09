@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titre %}{{ "Modifier" if utilisateur else "Nouvel" }} utilisateur{% endblock %}
+
+{% block contenu %}
+<h1>{{ "Modifier" if utilisateur else "Créer un" }} utilisateur</h1>
+<form method="post" class="bg-white p-4 rounded shadow-sm">
+  <div class="row g-3">
+    {% if not utilisateur %}
+      <div class="col-md-6">
+        <label class="form-label">Login</label>
+        <input type="text" name="login" class="form-control" required maxlength="80">
+      </div>
+    {% else %}
+      <div class="col-md-6">
+        <label class="form-label">Login</label>
+        <input type="text" class="form-control" disabled value="{{ utilisateur.login }}">
+      </div>
+    {% endif %}
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" required value="{{ utilisateur.email if utilisateur else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Prénom</label>
+      <input type="text" name="prenom" class="form-control" required value="{{ utilisateur.prenom if utilisateur else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Nom</label>
+      <input type="text" name="nom" class="form-control" required value="{{ utilisateur.nom if utilisateur else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Rôle</label>
+      <select name="role" class="form-select" required>
+        {% for r in roles %}
+          <option value="{{ r }}" {{ 'selected' if utilisateur and utilisateur.role == r else '' }}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Mot de passe {% if utilisateur %}<span class="text-muted">(laisser vide pour ne pas changer)</span>{% endif %}</label>
+      <input type="password" name="mot_de_passe" class="form-control" {{ 'required' if not utilisateur else '' }}>
+    </div>
+  </div>
+  <button class="btn btn-primary mt-3">Enregistrer</button>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-link mt-3">Annuler</a>
+</form>
+{% endblock %}

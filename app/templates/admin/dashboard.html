@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titre %}Espace administrateur{% endblock %}
+
+{% block contenu %}
+<h1 class="mb-4">Espace administrateur</h1>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+  <h3 class="m-0">Utilisateurs</h3>
+  <a href="{{ url_for('admin.user_nouveau') }}" class="btn btn-success btn-sm">+ Nouvel utilisateur</a>
+</div>
+<div class="table-responsive">
+  <table class="table table-striped bg-white">
+    <thead><tr><th>Login</th><th>Nom</th><th>Email</th><th>Rôle</th><th></th></tr></thead>
+    <tbody>
+      {% for u in utilisateurs %}
+        <tr>
+          <td>{{ u.login }}</td>
+          <td>{{ u.prenom }} {{ u.nom }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge text-bg-info">{{ u.role }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('admin.user_modifier', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+            <form method="post" action="{{ url_for('admin.user_supprimer', user_id=u.id) }}" class="d-inline" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+              <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-2">
+  <h3 class="m-0">Jetons d'authentification (services web)</h3>
+</div>
+<form method="post" action="{{ url_for('admin.token_generer') }}" class="row g-2 mb-3">
+  <div class="col-md-9">
+    <input type="text" name="description" class="form-control" placeholder="Description (ex : client interne 1)">
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-primary w-100">Générer un nouveau jeton</button>
+  </div>
+</form>
+<div class="table-responsive">
+  <table class="table table-striped bg-white">
+    <thead><tr><th>Valeur</th><th>Description</th><th>Créé le</th><th></th></tr></thead>
+    <tbody>
+      {% for t in tokens %}
+        <tr>
+          <td><code class="small">{{ t.valeur }}</code></td>
+          <td>{{ t.description }}</td>
+          <td>{{ t.cree_le.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('admin.token_supprimer', token_id=t.id) }}" class="d-inline" onsubmit="return confirm('Supprimer ce jeton ?')">
+              <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted text-center">Aucun jeton généré.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

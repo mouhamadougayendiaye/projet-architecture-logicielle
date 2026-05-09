@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}{{ article.titre }}{% endblock %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <article class="bg-white p-4">
+      <a href="{{ url_for('public.categorie', category_id=article.categorie.id) }}" class="badge text-bg-secondary text-decoration-none mb-3 d-inline-block">
+        {{ article.categorie.nom }}
+      </a>
+      <h1 class="article-title mb-3">{{ article.titre }}</h1>
+      <p class="text-muted small mb-0" style="text-transform: uppercase; letter-spacing: 1px;">
+        Par <strong>{{ article.auteur.prenom }} {{ article.auteur.nom }}</strong>
+        &middot; Publié le {{ article.cree_le.strftime('%d/%m/%Y à %H:%M') }}
+      </p>
+      <hr>
+      <p class="lead">{{ article.description }}</p>
+      <div style="white-space: pre-wrap;">{{ article.contenu }}</div>
+    </article>
+
+    <a href="{{ url_for('public.accueil') }}" class="btn btn-link mt-3">&larr; Retour à l'accueil</a>
+  </div>
+</div>
+{% endblock %}

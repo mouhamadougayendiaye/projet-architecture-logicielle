@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titre %}{{ "Modifier" if categorie else "Nouvelle" }} catégorie{% endblock %}
+
+{% block contenu %}
+<h1>{{ "Modifier" if categorie else "Créer une" }} catégorie</h1>
+<form method="post" class="bg-white p-4 rounded shadow-sm">
+  <div class="mb-3">
+    <label class="form-label">Nom</label>
+    <input type="text" name="nom" class="form-control" required maxlength="80" value="{{ categorie.nom if categorie else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <input type="text" name="description" class="form-control" maxlength="255" value="{{ categorie.description if categorie else '' }}">
+  </div>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a href="{{ url_for('editor.dashboard') }}" class="btn btn-link">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titre %}{{ categorie.nom if categorie else "Accueil" }}{% endblock %}
+
+{% block contenu %}
+<h1>
+  {% if categorie %}
+    {{ categorie.nom }}
+  {% else %}
+    Derniers articles
+  {% endif %}
+</h1>
+
+{% if pagination.items %}
+  {# --- À la une : premier article mis en avant (uniquement page 1, accueil) --- #}
+  {% if not categorie and pagination.page == 1 %}
+    {% set une = pagination.items[0] %}
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <span class="badge text-bg-secondary mb-2">À la une</span>
+        <h2 class="card-title" style="font-size: 2rem;">
+          <a href="{{ url_for('public.article', article_id=une.id) }}">{{ une.titre }}</a>
+        </h2>
+        <p class="text-muted small mb-2">
+          {{ une.cree_le.strftime('%d/%m/%Y %H:%M') }} &middot;
+          <a href="{{ url_for('public.categorie', category_id=une.categorie.id) }}" class="badge text-bg-secondary text-decoration-none">
+            {{ une.categorie.nom }}
+          </a>
+        </p>
+        <p class="card-text" style="font-size: 1.1rem;">{{ une.description }}</p>
+        <a href="{{ url_for('public.article', article_id=une.id) }}" class="btn btn-primary">Lire l'article</a>
+      </div>
+    </div>
+    {% set autres = pagination.items[1:] %}
+  {% else %}
+    {% set autres = pagination.items %}
+  {% endif %}
+
+  <div class="row g-4">
+    {% for article in autres %}
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">
+              <a href="{{ url_for('public.article', article_id=article.id) }}">{{ article.titre }}</a>
+            </h5>
+            <p class="text-muted small mb-2">
+              {{ article.cree_le.strftime('%d/%m/%Y %H:%M') }} &middot;
+              <a href="{{ url_for('public.categorie', category_id=article.categorie.id) }}" class="badge text-bg-secondary text-decoration-none">
+                {{ article.categorie.nom }}
+              </a>
+            </p>
+            <p class="card-text">{{ article.description }}</p>
+            <a href="{{ url_for('public.article', article_id=article.id) }}" class="btn btn-sm btn-outline-primary">Lire</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <nav class="mt-4 d-flex justify-content-between align-items-center">
+    {% set endpoint = 'public.categorie' if categorie else 'public.accueil' %}
+    {% set kw = {'category_id': categorie.id} if categorie else {} %}
+
+    {% if pagination.has_prev %}
+      <a class="btn btn-outline-dark" href="{{ url_for(endpoint, page=pagination.prev_num, **kw) }}">&larr; Précédent</a>
+    {% else %}
+      <span class="btn btn-outline-secondary disabled">&larr; Précédent</span>
+    {% endif %}
+
+    <span class="text-muted">Page {{ pagination.page }} / {{ pagination.pages }}</span>
+
+    {% if pagination.has_next %}
+      <a class="btn btn-outline-dark" href="{{ url_for(endpoint, page=pagination.next_num, **kw) }}">Suivant &rarr;</a>
+    {% else %}
+      <span class="btn btn-outline-secondary disabled">Suivant &rarr;</span>
+    {% endif %}
+  </nav>
+{% else %}
+  <div class="alert alert-info">Aucun article disponible.</div>
+{% endif %}
+{% endblock %}

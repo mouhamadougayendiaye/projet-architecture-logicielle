@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}{{ "Modifier" if article else "Nouvel" }} article{% endblock %}
+
+{% block contenu %}
+<h1>{{ "Modifier" if article else "Créer un" }} article</h1>
+<form method="post" class="bg-white p-4 rounded shadow-sm">
+  <div class="mb-3">
+    <label class="form-label">Titre</label>
+    <input type="text" name="titre" class="form-control" required maxlength="200" value="{{ article.titre if article else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Description courte</label>
+    <textarea name="description" class="form-control" rows="2" required maxlength="500">{{ article.description if article else '' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Catégorie</label>
+    <select name="category_id" class="form-select" required>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if article and article.category_id == c.id else '' }}>{{ c.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Contenu</label>
+    <textarea name="contenu" class="form-control" rows="10" required>{{ article.contenu if article else '' }}</textarea>
+  </div>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a href="{{ url_for('editor.dashboard') }}" class="btn btn-link">Annuler</a>
+</form>
+{% endblock %}
